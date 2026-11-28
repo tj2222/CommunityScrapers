@@ -28,6 +28,8 @@ COOKIE_NAME = "pcar%5fUmVzdHJpY3RlZA%3d%3d"
 # Performer pages are named after first names only, these were identified by face
 PERFORMER_NAMES = {
     # Guys
+    "aj": "Cesar Agustus",
+    "brock": "Broc Adams",
     "chrism2": "Chris Cock",
     "dick": "Dick James",
     "dirk": "Dirk Huge",
@@ -35,7 +37,9 @@ PERFORMER_NAMES = {
     "isiah": "Isiah Maxwell",
     "jason": "Jason Amalfi",
     "john": "John Janiero",
+    "justin": "Justin Long",
     "lawson": "Lawson Jones",
+    "lucky": "Lucky Star",
     "marlon": "Marlon Tesoro",
     "randy": "Randy Rodman",
     "randyd": "Randy Denmark",
@@ -43,6 +47,7 @@ PERFORMER_NAMES = {
     "rico": "Rico Reyes",
     "rion": "Rion King",
     "robby": "Robby Apples",
+    "silvio": "Sylvio Mata",
     # Girls
     "aja": "Aja Cummings",
     "alanna": "Alana Thomas",
@@ -53,9 +58,14 @@ PERFORMER_NAMES = {
     "darian": "Darians Fire",
     "fallon": "Fallon West",
     "janey": "Janey Web",
+    "karla": "Karla Lane",
     "lily": "Lilly Lixx",
     "lilyf": "Lilly Lit",
     "mia": "Mia Knight",
+    "molly": "Bonnie Grey",
+    "raven": "Slut Extreme Raven",
+    "riley": "Riley Reyes",
+    "victoria": "Carol Foxxx",
 }
 
 requests = StashRequests()
