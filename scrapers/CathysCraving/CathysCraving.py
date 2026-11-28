@@ -4,6 +4,7 @@ import re
 import sys
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlparse
 
 from py_common import log
 from py_common.config import get_config
@@ -196,7 +197,7 @@ def tags(tree: html.HtmlElement) -> list[ScrapedTag]:
 
 def image(tree: html.HtmlElement) -> str | None:
     # The image needs the member cookie too, so it's passed on as a data URL
-    if not (src := tree.xpath("//img/@src")) or not (response := fetch(src[0])):
+    if not (src := tree.xpath(".//img/@src")) or not (response := fetch(src[0])):
         return None
     mime = (
         response.headers.get("Content-Type", "").split(";")[0].strip() or "image/jpeg"
@@ -204,7 +205,57 @@ def image(tree: html.HtmlElement) -> str | None:
     return f"data:{mime};base64,{base64.b64encode(response.content).decode()}"
 
 
+def compilation_title(subtree: html.HtmlElement) -> str | None:
+    if not (spans := subtree.xpath(".//span[contains(@class, 'compilation-title')]")):
+        return None
+    # Use .text instead of .text_content(): at least one compilation (#comp11)
+    # has a malformed closing tag (`</font></b>` instead of `</span>`), causing
+    # lxml to nest the rest of the cell inside the title <span>.
+    return " ".join((spans[0].text or "").split()) or None
+
+
+def compilation_details(subtree: html.HtmlElement) -> str | None:
+    if paragraphs := subtree.xpath(".//p"):
+        return multiline_text(paragraphs[0]) or None
+    return None
+
+
+def compilation_from_url(url: str) -> ScrapedScene | None:
+    if not (fragment := urlparse(url).fragment):
+        log.error(f"No fragment found in compilation URL: {url}")
+        return None
+    if (tree := fetch_tree(url)) is None:
+        return None
+    # Each compilation section is preceded by `<a name="compXX"></a>` and contained
+    # in the immediately following `<table>` that has a `.compilation-title` span.
+    if not (
+        subtrees := tree.xpath(
+            "//a[@name=$fragment]/following::table[.//span[contains(@class, 'compilation-title')]][1]",
+            fragment=fragment,
+        )
+    ):
+        log.error(f"Could not find compilation section for fragment '#{fragment}'")
+        return None
+    subtree = subtrees[0]
+    if not (name := compilation_title(subtree)):
+        log.error(f"No title found for {url}")
+        return None
+    scene: ScrapedScene = {
+        "title": name,
+        "urls": [url],
+        "studio": {"name": "Cathy's Craving"},
+        "tags": [{"name": "Compilation"}],
+    }
+    if description := compilation_details(subtree):
+        scene["details"] = description
+    if cover := image(subtree):
+        scene["image"] = cover
+    return scene
+
+
 def scene_from_url(url: str) -> ScrapedScene | None:
+    if urlparse(url).path.endswith("/peter/compilations/index.html"):
+        return compilation_from_url(url)
     if (tree := fetch_tree(url)) is None:
         return None
     if not (name := title(tree)):
