@@ -122,13 +122,16 @@ def title(tree: html.HtmlElement) -> str | None:
     frames = (
         src
         for src in tree.xpath("//iframe/@src")
-        if re.search(r"/iframe-\d+\.html$", src)
+        # Title iframe basenames either look like:
+        # `iframe-123.html` for standard scenes OR
+        # `iframe-2023-rt-foobar.html` for Road Trip scenes.
+        if re.search(r"/iframe-\d+(-rt.*)?\.html$", src)
     )
     if not (frame := next(frames, None)) or (frame_tree := fetch_tree(frame)) is None:
         return None
     parts = [
         line_text(span)
-        for cls in ("scene", "title")
+        for cls in ("scene", "title", "category-title")
         for span in frame_tree.xpath(f"(//span[contains(@class, '{cls}')])[1]")
     ]
     return ": ".join(part for part in parts if part) or None
@@ -200,7 +203,8 @@ def image(tree: html.HtmlElement) -> str | None:
     if not (src := tree.xpath(".//img/@src")) or not (response := fetch(src[0])):
         return None
     mime = (
-        response.headers.get("Content-Type", "").split(";")[0].strip() or "image/jpeg"
+        response.headers.get(
+            "Content-Type", "").split(";")[0].strip() or "image/jpeg"
     )
     return f"data:{mime};base64,{base64.b64encode(response.content).decode()}"
 
@@ -234,7 +238,8 @@ def compilation_from_url(url: str) -> ScrapedScene | None:
             fragment=fragment,
         )
     ):
-        log.error(f"Could not find compilation section for fragment '#{fragment}'")
+        log.error(
+            f"Could not find compilation section for fragment '#{fragment}'")
         return None
     subtree = subtrees[0]
     if not (name := compilation_title(subtree)):
